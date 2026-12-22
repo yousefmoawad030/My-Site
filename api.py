@@ -1,3 +1,4 @@
+import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import json
@@ -74,9 +75,9 @@ class MOYOHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = HTTPServer(("127.0.0.1", 8000), MOYOHandler)
+    port = int(os.environ.get("PORT", 8000))
+    server = HTTPServer(("0.0.0.0", port), MOYOHandler)
 
-    print("MO-YO API is running on port 8000")
-    print("Open http://127.0.0.1:8000")
+    print(f"MO-YO API is running on port {port}")
 
     server.serve_forever()

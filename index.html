@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MO-YO | Code Analyzer</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 20px;
+    background: #080b12;
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    max-width: 850px;
+    margin: 40px auto;
+}
+
+h1 {
+    color: #00e5ff;
+    letter-spacing: 4px;
+}
+
+.subtitle { color: #8993a4; }
+
+textarea {
+    width: 100%;
+    height: 260px;
+    margin-top: 15px;
+    padding: 18px;
+    background: #111827;
+    color: #00ff9c;
+    border: 1px solid #263449;
+    border-radius: 10px;
+    font-family: monospace;
+    font-size: 15px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 13px 25px;
+    background: #00c9e8;
+    color: #061018;
+    border: none;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+#result {
+    margin-top: 25px;
+    padding: 18px;
+    background: #111827;
+    border: 1px solid #263449;
+    border-radius: 10px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.success { color: #00ff9c; }
+.error { color: #ff6577; }
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h1>MO-YO</h1>
+    <p class="subtitle">Intelligent Code Error Analyzer</p>
+
+    <h3>Enter your Python code</h3>
+
+    <textarea id="code">print(hello</textarea>
+
+    <button id="analyzeBtn" onclick="analyzeCode()">
+        Analyze Code
+    </button>
+
+    <div id="result">Waiting for analysis...</div>
+</div>
+
+<script>
+async function analyzeCode() {
+    const code = document.getElementById("code").value;
+    const result = document.getElementById("result");
+    const button = document.getElementById("analyzeBtn");
+
+    button.disabled = true;
+    result.textContent = "Analyzing...";
+
+    try {
+        const response = await fetch("/analyze", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({code: code})
+        });
+
+        const data = await response.json();
+
+        result.className = data.success ? "success" : "error";
+        result.textContent = JSON.stringify(data, null, 2);
+
+    } catch (error) {
+        result.className = "error";
+        result.textContent = "Connection error: " + error.message;
+    }
+
+    button.disabled = false;
+}
+</script>
+</body>
+</html>
